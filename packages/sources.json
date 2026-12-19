@@ -1,0 +1,12 @@
+{
+  "version": "0.10.1",
+  "hashes": {
+    "nsh-gpui-linux-arm64.tar.gz": "sha256-6ADUpLEmzR5ETl40SPqmcoucoHumdrthz6mzYUF2VhM=",
+    "nsh-gpui-linux-x86_64.tar.gz": "sha256-mU91r6CGhDHcLOYloW9K492s0H7SBdwytQYQbrVHjjM=",
+    "nsh-linux-arm64.tar.gz": "sha256-WTCqd6StHYCfBtq/Ta/WX0dOasDnUdUZI8FOaKTjrL8=",
+    "nsh-linux-x86_64.tar.gz": "sha256-LbOdv5lkWfR30016uV5zDsSvGQKWX9C2y56jS8GhjtY=",
+    "nsh-tui-linux-arm64.tar.gz": "sha256-+HWMnD7VzhKNSzS9D6tMglZ0sORj+PYROI4lUP+Qs3o=",
+    "nsh-tui-linux-x86_64.tar.gz": "sha256-kcOF/er+jQW0+KqeF6xGULHwMo60OQ6BLYTzW8hppGw=",
+    "nsh-web.tar.gz": "sha256-4RbxI4EQsozJQY+9CaRnmYIigZrB7SWZJbdVuci5x58="
+  }
+}
