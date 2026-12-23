@@ -1,0 +1,47 @@
+name: Sync Native Shell
+
+on:
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+
+concurrency: sync-native-shell
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+
+      - name: Check the latest stable release
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/longbridge/nsh/releases/latest | python3 scripts/update.py
+          if ! git diff --quiet -- packages/sources.json; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
+        if: steps.release.outputs.changed == 'true'
+
+      - name: Check the updated packages and builder
+        if: steps.release.outputs.changed == 'true'
+        run: |
+          nix flake check --all-systems --no-build
+          nix flake check -L
+
+      - name: Commit the tested release
+        if: steps.release.outputs.changed == 'true'
+        run: |
+          version=$(jq -r .version packages/sources.json)
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "native-shell-bin: update to $version" -- packages/sources.json
+          git push origin HEAD
