@@ -20,7 +20,17 @@
       };
     in
     {
-      overlays.default = final: _: packagesFor final;
+      overlays.default =
+        final: _:
+        (packagesFor final)
+        // {
+          buildNshPackage = final.callPackage ./packages/build-nsh-package.nix { };
+        };
+      lib = forAllSystems (system: {
+        buildNshPackage = nixpkgs.legacyPackages.${system}.callPackage ./packages/build-nsh-package.nix {
+          inherit (self.packages.${system}) native-shell-bin;
+        };
+      });
       packages = forAllSystems (
         system:
         let
@@ -37,6 +47,10 @@
         in
         {
           smoke = pkgs.callPackage ./tests/smoke.nix { inherit native-shell-bin native-shell-full; };
+          app = pkgs.callPackage ./tests/app.nix {
+            inherit native-shell-bin;
+            inherit (self.lib.${system}) buildNshPackage;
+          };
         }
       );
     };
