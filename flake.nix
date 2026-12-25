@@ -44,13 +44,14 @@
         let
           pkgs = nixpkgs.legacyPackages.${system};
           inherit (self.packages.${system}) native-shell-bin native-shell-full;
-        in
-        {
-          smoke = pkgs.callPackage ./tests/smoke.nix { inherit native-shell-bin native-shell-full; };
-          app = pkgs.callPackage ./tests/app.nix {
+          apps = pkgs.callPackage ./tests/app.nix {
             inherit native-shell-bin;
             inherit (self.lib.${system}) buildNshPackage;
           };
+        in
+        {
+          smoke = pkgs.callPackage ./tests/smoke.nix { inherit native-shell-bin native-shell-full; };
+          inherit (apps) app app-slim;
         }
       );
     };

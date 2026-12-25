@@ -36,6 +36,18 @@
 }:
 let
   sources = lib.importJSON ./sources.json;
+  appBuildInputs = [
+    stdenv.cc.cc.lib
+    gtk4
+    glib
+    pango
+    cairo
+    graphene
+    harfbuzz
+    fontconfig
+    glib-networking
+    adwaita-icon-theme
+  ];
   arch =
     {
       x86_64-linux = "x86_64";
@@ -66,27 +78,20 @@ stdenv.mkDerivation (finalAttrs: {
     autoPatchelfHook
     wrapGAppsHook4
   ];
-  buildInputs = [
-    stdenv.cc.cc.lib
-    gtk4
-    glib
-    pango
-    cairo
-    graphene
-    harfbuzz
-    fontconfig
-    glib-networking
-    adwaita-icon-theme
-    gst_all_1.gstreamer
-    gst_all_1.gst-plugins-base
-  ]
-  ++ lib.optionals withGpui [
-    gtk3
-    webkitgtk_4_1
-    libsoup_3
-    libxcb
-    libxkbcommon
-  ];
+  passthru = { inherit appBuildInputs; };
+  buildInputs =
+    appBuildInputs
+    ++ [
+      gst_all_1.gstreamer
+      gst_all_1.gst-plugins-base
+    ]
+    ++ lib.optionals withGpui [
+      gtk3
+      webkitgtk_4_1
+      libsoup_3
+      libxcb
+      libxkbcommon
+    ];
 
   # The host loads these on demand rather than via DT_NEEDED.
   runtimeDependencies = map lib.getLib [

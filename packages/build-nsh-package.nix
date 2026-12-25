@@ -8,6 +8,8 @@
   rustc,
   gitMinimal,
   cacert,
+
+  adwaita-icon-theme,
 }:
 {
   pname,
@@ -18,6 +20,7 @@
   nshModules ? { },
   nativeBuildInputs ? [ ],
   buildInputs ? [ ],
+  runtimeDependencies ? null,
   meta ? { },
   passthru ? { },
   ...
@@ -85,10 +88,16 @@ stdenv.mkDerivation (
     ]
     ++ lib.optionals withRust (rustTools ++ [ pkg-config ])
     ++ nativeBuildInputs;
-    buildInputs = nsh.buildInputs ++ buildInputs;
+    buildInputs = nsh.appBuildInputs ++ buildInputs;
+    runtimeDependencies =
+      if runtimeDependencies != null then
+        runtimeDependencies
+      else if withRust then
+        [ ]
+      else
+        nsh.runtimeDependencies;
     dontConfigure = true;
     dontWrapGApps = true;
-    dontPatchELF = !withRust;
     buildPhase =
       prepare
       + lib.optionalString withRust ''
@@ -124,10 +133,12 @@ stdenv.mkDerivation (
       runHook postInstall
     '';
     postFixup = ''
-      ${lib.optionalString withRust ''
-        patchelf --add-rpath ${lib.makeLibraryPath nsh.runtimeDependencies} "$app/$runner"
+      # Let stdenv shrink the prebuilt runner's RPATH before restoring dlopen dependencies.
+      ${lib.optionalString (finalAttrs.runtimeDependencies != [ ]) ''
+        patchelf --add-rpath ${lib.makeLibraryPath finalAttrs.runtimeDependencies} "$app/$runner"
       ''}
-      makeWrapper "$app/$runner" "$out/bin/$pname" "''${gappsWrapperArgs[@]}"
+      makeWrapper "$app/$runner" "$out/bin/$pname" "''${gappsWrapperArgs[@]}" \
+        --suffix XDG_DATA_DIRS : "${adwaita-icon-theme}/share"
     '';
     passthru = passthru // lib.optionalAttrs withRust { inherit vendor; };
     meta = {

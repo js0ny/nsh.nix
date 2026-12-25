@@ -97,6 +97,28 @@ changing if upstream dependencies move.
   pinned Nix source, such as `pkgs.fetchFromGitHub { ... }`. Both stages use
   these sources. `--offline` alone only controls Cargo, not NSH's Git resolver.
 
+### Runtime libraries
+
+`runtimeDependencies` adds library directories to the runner's RPATH for
+libraries loaded with `dlopen`. The prebuilt TSX runner defaults to
+`native-shell-bin.runtimeDependencies`. A Rust build (`vendorHash` set)
+defaults to `[]`. Passing a list **replaces** the default, including via
+`overrideAttrs`. Both modes keep GIO's TLS backend and the Adwaita icon theme
+as a fallback, even with an empty list.
+
+NSH can compile WebView or Sound support into a Rust runner without linking
+the corresponding libraries. For WebView, set:
+
+```nix
+runtimeDependencies = [ pkgs.webkitgtk_6_0 ];
+```
+
+For Sound, add `pkgs.gst_all_1.gstreamer` and `pkgs.gst_all_1.gst-plugins-base`
+to the list. Put any required GStreamer plug-ins in `buildInputs` so the GTK
+wrapper sets their search path. To use the full SDK runtime list, set
+`runtimeDependencies = pkgs.native-shell-bin.runtimeDependencies;` with the
+overlay enabled.
+
 ## Behaviour on NixOS
 
 - The wrapper defaults `NSH_RUNTIME` to the packaged runtimes and `NSH_TSC` to
