@@ -3,10 +3,13 @@
   "hashes": {
     "nsh-gpui-linux-arm64.tar.gz": "sha256-cXxKsGC6+otYxxXXCdjd0AfKCsJm32i/EcZamvHAekY=",
     "nsh-gpui-linux-x86_64.tar.gz": "sha256-ZcPnheZs17FGMVgp2/85CFHEveS6Y3Vw5D1U9Wr3Sy8=",
+    "nsh-gpui-macos-arm64.tar.gz": "sha256-3F1m5t8rpobJLRvbeswOjfwhFzeRPx2y4iS5WFAWmnE=",
     "nsh-linux-arm64.tar.gz": "sha256-wrdb25HufrZa90sm8qdPfkRuc8ZnXvfblmbK6htwQN4=",
     "nsh-linux-x86_64.tar.gz": "sha256-UYyFNs6cS7z0e1gnr3BAQCeiu30ofAXxU30Nu91Nwoc=",
+    "nsh-macos-arm64.tar.gz": "sha256-CiJsAvX+2fIlk5T4qr0P+1u9vfImcR6kvkKWOcqRdhw=",
     "nsh-tui-linux-arm64.tar.gz": "sha256-h4UFf6bNGJQN2EvNdr6KYNQ4wlREWBSmI0fHzEl8FhQ=",
     "nsh-tui-linux-x86_64.tar.gz": "sha256-eIMWElrcM296QWE5EqnBNQ21H/1LpbE5m0Q+NseGky0=",
+    "nsh-tui-macos-arm64.tar.gz": "sha256-WmaKlyItFrBFn9vyHFJs5LDLbhJYa6wyOaoQoc4OHOk=",
     "nsh-web.tar.gz": "sha256-9AsPrOjY9svl4vChqap2w5BtkVstWG2v2LJc4QVysQ0="
   }
 }

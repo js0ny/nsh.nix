@@ -8,9 +8,9 @@ from pathlib import Path
 release = json.load(sys.stdin)
 assets = {asset["name"]: asset["digest"] for asset in release["assets"]}
 names = ["nsh-web.tar.gz"]
-for arch in ("x86_64", "arm64"):
+for target in ("linux-x86_64", "linux-arm64", "macos-arm64"):
     for prefix in ("", "gpui-", "tui-"):
-        names.append(f"nsh-{prefix}linux-{arch}.tar.gz")
+        names.append(f"nsh-{prefix}{target}.tar.gz")
 
 hashes = {}
 for name in sorted(names):

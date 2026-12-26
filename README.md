@@ -1,28 +1,29 @@
 # nsh-nix
 
-Nix packages for the official [Native Shell](https://nsh.dev) Linux binaries.
+Nix packages for the official [Native Shell](https://nsh.dev) binaries.
 
-Targets: `x86_64-linux` and `aarch64-linux`.
-
-| Flake output | Included runtimes |
-| --- | --- |
-| `default`, `native-shell-bin` | Linux (GTK 4) |
-| `native-shell-full` | Linux, Web, GPUI and TUI |
+| Systems | Flake package | Included runtimes |
+| --- | --- | --- |
+| `x86_64-linux`, `aarch64-linux` | `default`, `native-shell-bin` | Linux (GTK 4) |
+| `x86_64-linux`, `aarch64-linux` | `native-shell-full` | Linux, Web, GPUI and TUI |
+| `aarch64-darwin` | `default`, `native-shell-bin` | macOS (AppKit) |
+| `aarch64-darwin` | `native-shell-full` | macOS, Web, GPUI and TUI |
 
 ```sh
 nix run . -- --version
 nix run .#native-shell-full -- component list
 nix shell .#native-shell-full
 nsh init hello --template ts
-nsh test hello --target linux
+nsh test hello # pass --target linux for GTK or --target macos for AppKit
 ```
 
 ## Use in another flake
 
 Add `inputs.nsh.url = "github:js0ny/nsh.nix";` and include
-`nsh.packages.${system}.native-shell-full` in your devShell.
+`nsh.packages.${system}.native-shell-bin` in your devShell. Use
+`native-shell-full` instead if you need Web, GPUI and TUI as well.
 
-For example:
+For example, to select specific runtimes:
 
 ```nix
 let
