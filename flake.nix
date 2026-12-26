@@ -36,11 +36,12 @@
         let
           inherit (prev.stdenv.hostPlatform) system;
         in
-        nixpkgs.lib.optionalAttrs (builtins.elem system systems) (packagesFor final system)
-        // nixpkgs.lib.optionalAttrs (builtins.elem system linuxSystems) {
-          buildNshPackage = final.callPackage ./packages/build-nsh-package.nix { };
-        };
-      lib = forLinuxSystems (system: {
+        nixpkgs.lib.optionalAttrs (builtins.elem system systems) (
+          packagesFor final system // {
+            buildNshPackage = final.callPackage ./packages/build-nsh-package.nix { };
+          }
+        );
+      lib = nixpkgs.lib.genAttrs systems (system: {
         buildNshPackage = nixpkgs.legacyPackages.${system}.callPackage ./packages/build-nsh-package.nix {
           inherit (self.packages.${system}) native-shell-bin;
         };
@@ -67,6 +68,11 @@
           smoke = pkgs.callPackage ./tests/smoke.nix { inherit native-shell-bin native-shell-full; };
           inherit (apps) app app-slim;
         }
-      );
+      ) // {
+        aarch64-darwin.app = nixpkgs.legacyPackages.aarch64-darwin.callPackage ./tests/app-darwin.nix {
+          inherit (self.packages.aarch64-darwin) native-shell-bin;
+          inherit (self.lib.aarch64-darwin) buildNshPackage;
+        };
+      };
     };
 }

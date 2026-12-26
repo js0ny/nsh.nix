@@ -44,7 +44,7 @@ pkgs.mkShell {
 }
 ```
 
-## Build a Linux app
+## Build a desktop app
 
 Use `pkgs.buildNshPackage` with the overlay above, or
 `nsh.lib.${system}.buildNshPackage` with this flake's Nixpkgs pin:
@@ -57,10 +57,11 @@ pkgs.buildNshPackage {
 }
 ```
 
-The builder runs `nsh package --target linux --offline` and installs the GTK
-app, desktop entry, AppStream metadata and optional icon. `pname` names the
-launcher in `bin`; the display name and bundle version come from `nsh.json`.
-Keep generated `.nsh` and `target` directories out of `src`.
+The builder runs `nsh package --offline` for the host platform. On Linux it
+installs the GTK app, desktop entry, AppStream metadata and optional icon. On
+Apple Silicon it installs an ad-hoc signed `.app` in `Applications/`. On both,
+`pname` names the launcher in `bin`; the display name and bundle version come
+from `nsh.json`. Keep generated `.nsh` and `target` directories out of `src`.
 
 Pure TSX apps need no Cargo dependencies. For a Rust extension, set `vendorHash`.
 This example builds the viewer from the root of `nsh-pdfium` so the example's
@@ -77,9 +78,7 @@ pkgs.buildNshPackage {
   postInstall = ''
     install -m644 sample.pdf "$out/libexec/$pname/nsh/sample.pdf"
   '';
-  preFixup = ''
-    gappsWrapperArgs+=(--set PDFIUM_DYNAMIC_LIB_PATH "${pkgs.pdfium}/lib")
-  '';
+  runtimeEnv.PDFIUM_DYNAMIC_LIB_PATH = "${pkgs.pdfium}/lib";
 }
 ```
 
@@ -93,6 +92,8 @@ changing if upstream dependencies move.
 - `appDir` defaults to `.` relative to the unpacked source. Build and install
   hooks run from that directory. Add native libraries through `buildInputs`
   and build tools through `nativeBuildInputs`.
+- `runtimeEnv` sets default environment variables for the launcher. On macOS
+  it also writes them to the bundle's `LSEnvironment` for Finder launches.
 - For Git modules, commit `nsh.lock` and set `nshModules` to an attribute set
   mapping each locked `dir` (e.g. `github.com/owner/repo/0123456789ab`) to its
   pinned Nix source, such as `pkgs.fetchFromGitHub { ... }`. Both stages use
@@ -100,8 +101,8 @@ changing if upstream dependencies move.
 
 ### Runtime libraries
 
-`runtimeDependencies` adds library directories to the runner's RPATH for
-libraries loaded with `dlopen`. The prebuilt TSX runner defaults to
+On Linux, `runtimeDependencies` adds library directories to the runner's RPATH
+for libraries loaded with `dlopen`. The prebuilt TSX runner defaults to
 `native-shell-bin.runtimeDependencies`. A Rust build (`vendorHash` set)
 defaults to `[]`. Passing a list **replaces** the default, including via
 `overrideAttrs`. Both modes keep GIO's TLS backend and the Adwaita icon theme

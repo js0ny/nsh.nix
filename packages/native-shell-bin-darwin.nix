@@ -39,6 +39,8 @@ stdenv.mkDerivation (finalAttrs: {
   installPhase = ''
     runHook preInstall
     install -Dm755 bin/nsh "$out/bin/nsh"
+    # Use the prebuilt runner rather than downloading a linker during packaging.
+    rm -rf runtime/macos/nsh-macos-app.link
     cp -R runtime "$out/"
     if [ -d components ]; then
       cp -R components "$out/"
